@@ -1,110 +1,80 @@
-import React from "react";
 import Link from "next/link";
-import { Logo } from "./Logo";
 import Image from "next/image";
+import NewsletterForm from "@/components/NewsletterForm";
+import { CONTACT_EMAIL, SITE_NAME, SLOGAN, navLinks, socialLinks } from "@/lib/site";
+import { policies } from "@/lib/policies";
+
+const linkClass = "inline-block py-1 underline-offset-4 hover:underline";
+
 export function Footer() {
   return (
-    <footer className="w-full bg-[#14173D] text-slate-300 pt-14 pb-8">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Top Columns */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/10">
-          {/* Col 1: Brand & Description */}
-          <div className="md:col-span-5">
-            <div className="mb-4">
-              <Image src='/logo.png' alt="Logo" width={150} height={150} />
-                      
-            </div>
-            <p
-              className="text-xs text-slate-400 leading-relaxed max-w-xs"
-              style={{ fontFamily: '"Manrope", ui-sans-serif, sans-serif' }}
-            >
-              The Chinelo Mbadugha Foundation brings compassionate care, health
-              education and lasting support to individuals, families and
-              communities. Care. Empower. Transform lives.
-            </p>
-          </div>
-
-          {/* Col 2: Explore */}
-          <div className="md:col-span-3">
-            <h4
-              className="text-[0.7rem] font-bold uppercase tracking-widest text-slate-400 mb-4"
-              style={{ fontFamily: '"Manrope", ui-sans-serif, sans-serif' }}
-            >
-              Explore
-            </h4>
-            <ul
-              className="space-y-2.5 text-xs"
-              style={{ fontFamily: '"Manrope", ui-sans-serif, sans-serif' }}
-            >
-              <li>
-                <Link
-                  href="/about"
-                  className="hover:text-white transition-colors"
-                >
-                  About Us
-                </Link>
-              </li>
-              
-              <li>
-                <Link
-                  href="/partnership"
-                  className="hover:text-white transition-colors"
-                >
-                  Partnership
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/get-involved"
-                  className="hover:text-white transition-colors"
-                >
-                  Get Involved
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/contact"
-                  className="hover:text-white transition-colors"
-                >
-                  Contact
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Col 3: Reach Us */}
-          <div className="md:col-span-4">
-            <h4
-              className="text-[0.7rem] font-bold uppercase tracking-widest text-slate-400 mb-4"
-              style={{ fontFamily: '"Manrope", ui-sans-serif, sans-serif' }}
-            >
-              Reach Us
-            </h4>
-            <a
-              href="mailto:hello@thechinelombadughafoundation.com"
-              className="block text-xs text-slate-200 hover:text-white transition-colors mb-5 break-all"
-              style={{ fontFamily: '"Manrope", ui-sans-serif, sans-serif' }}
-            >
-              hello@thechinelombadughafoundation.com
+    <footer className="bg-ink px-5 py-14 text-white [--heading:#fff] [--subheading:#fff] sm:px-8">
+      <div className="mx-auto max-w-7xl">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <Image src="/logo.png" alt={SITE_NAME} width={180} height={107} />
+            <p className="mt-5 font-serif text-xl">{SLOGAN}</p>
+            <a href={`mailto:${CONTACT_EMAIL}`} className={`${linkClass} mt-2 text-sm wrap-anywhere text-line`}>
+              {CONTACT_EMAIL.split("@")[0]}@
+              <wbr />
+              {CONTACT_EMAIL.split("@")[1]}
             </a>
-            <Link
-              href="/donate"
-              className="inline-flex items-center justify-center px-6 py-2.5 rounded-full bg-[#5D64BA] hover:bg-[#4E54A4] text-white text-xs font-semibold transition-colors shadow-sm"
-              style={{ fontFamily: '"Manrope", ui-sans-serif, sans-serif' }}
-            >
-              Donate
-            </Link>
           </div>
+
+          <nav aria-label="Footer">
+            <h2 className="mb-2 font-sans text-base tracking-normal">Explore</h2>
+            <ul className="text-line">
+              {[...navLinks, { name: "Partner With Us", href: "/partnership" }, { name: "Contact Us", href: "/contact" }, { name: "Donate", href: "/donate" }].map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className={linkClass}>
+                    {l.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <nav aria-label="Policies">
+            <h2 className="mb-2 font-sans text-base tracking-normal">Policies</h2>
+            <ul className="text-line">
+              {policies.map((p) => (
+                <li key={p.slug}>
+                  <Link href={`/policies/${p.slug}`} className={linkClass}>
+                    {p.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            {socialLinks.length > 0 && (
+              <>
+                <h2 className="mt-6 mb-2 font-sans text-base tracking-normal">Follow us</h2>
+                <ul className="text-line">
+                  {socialLinks.map((s) => (
+                    <li key={s.href}>
+                      <a href={s.href} className={linkClass}>
+                        {s.name}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </nav>
+
+          <NewsletterForm />
         </div>
 
-        {/* Bottom Copyright Row */}
-        <div
-          className="pt-6 flex flex-col sm:flex-row items-center justify-center gap-3 text-[0.7rem] text-slate-400"
-          style={{ fontFamily: '"Manrope", ui-sans-serif, sans-serif' }}
-        >
+        <div className="mt-12 space-y-3 border-t border-white/15 pt-6 text-sm text-line">
           <p>
-            &copy; 2026 The Chinelo Mbadugha Foundation. All rights reserved.
+            <strong>Health information disclaimer:</strong> This website is for general health education. It does not
+            replace professional medical advice, diagnosis or treatment. In an emergency, seek immediate medical
+            attention from an appropriate healthcare facility.{" "}
+            <Link href="/policies/health-disclaimer" className="underline">
+              Read the full disclaimer
+            </Link>
+            .
           </p>
+          <p>&copy; 2026 {SITE_NAME}. All rights reserved.</p>
         </div>
       </div>
     </footer>

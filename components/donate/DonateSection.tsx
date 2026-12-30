@@ -3,7 +3,9 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import Script from "next/script";
-import Dropdown from "@/components/ui/Dropdown";
+import Dropdown, { fieldClass } from "@/components/ui/Dropdown";
+import { Card, buttonClass } from "@/components/ui/brand";
+import { CONTACT_EMAIL } from "@/lib/site";
 import { sendWithEmailJS } from "@/lib/emailjs";
 
 interface PaystackHandler {
@@ -37,18 +39,13 @@ declare global {
 
 const donationPurposes = [
   "Where Needed Most",
-  "Community Health Screenings",
-  "Maternal & Child Care",
-  "Health Education & Awareness",
-  "Family Relief Support",
+  "Health Education",
+  "Preventive Outreach",
+  "Screening Partnerships",
+  "Community Programmes",
 ];
 
-const inputClass =
-  "w-full px-4 py-3 rounded-xl border border-slate-200 text-sm text-[#1A1D36] focus:outline-none focus:border-[#5D64BA]";
-const labelClass =
-  "block text-xs font-semibold uppercase tracking-wider text-[#1A1D36] mb-2";
-const bodyFont = { fontFamily: '"Manrope", ui-sans-serif, sans-serif' };
-const headingFont = { fontFamily: '"Cormorant Garamond", Garamond, Georgia, serif' };
+const labelClass = "mb-2 block font-bold";
 
 function ensurePaystackScript(): Promise<void> {
   if (typeof window !== "undefined" && window.PaystackPop) {
@@ -175,7 +172,7 @@ export default function DonateSection() {
     const publicKey = process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY;
     if (!publicKey) {
       setStatus("error");
-      setErrorMsg("Paystack public key is not configured yet.");
+      setErrorMsg(`Online donations are not available right now. Please email ${CONTACT_EMAIL}.`);
       return;
     }
 
@@ -248,245 +245,85 @@ export default function DonateSection() {
     }
   };
 
-  return (
-    <section className="w-full bg-[#FBFBFE] pt-32 pb-10 md:pb-20 sm:pt-36 sm:pb-16">
-      <Script
-        src="https://js.paystack.co/v1/inline.js"
-        strategy="afterInteractive"
+  const field = (
+    key: "name" | "email" | "phone" | "amount",
+    label: string,
+    inputProps: React.InputHTMLAttributes<HTMLInputElement>
+  ) => (
+    <div>
+      <label htmlFor={`donate-${key}`} className={labelClass}>
+        {label}
+      </label>
+      <input
+        id={`donate-${key}`}
+        value={form[key]}
+        onChange={(e) => setForm({ ...form, [key]: e.target.value })}
+        className={fieldClass}
+        {...inputProps}
       />
+    </div>
+  );
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
-          {/* Left: Concise heading + minimal info */}
-          <div className="lg:col-span-5 space-y-6">
-            <div>
-              <span
-                className="text-[#5D64BA] text-xs font-bold uppercase tracking-[0.25em] block mb-3"
-                style={bodyFont}
-              >
-                Donate
-              </span>
-              <h1
-                className="text-4xl sm:text-5xl font-bold text-[#1A1D36] leading-tight"
-                style={headingFont}
-              >
-                Support{" "}
-                <span className="italic font-normal text-[#5D64BA]">
-                  compassionate care.
-                </span>
-              </h1>
-              <p
-                className="mt-4 text-sm text-slate-600 leading-relaxed"
-                style={bodyFont}
-              >
-                Enter any amount you wish to give. Donations are processed
-                securely through Paystack via card, bank transfer, or USSD.
-              </p>
-            </div>
+  const busy = status === "processing" || status === "verifying";
 
-            <div className="p-5 rounded-2xl bg-white border border-slate-200/80 space-y-2">
-              <p
-                className="text-xs font-bold uppercase tracking-wider text-[#5D64BA]"
-                style={bodyFont}
-              >
-                Other ways to support
-              </p>
-              <div className="flex flex-col gap-2 text-sm" style={bodyFont}>
-                <Link
-                  href="/partnership"
-                  className="text-[#1A1D36] hover:text-[#5D64BA] font-medium transition-colors"
-                >
-                  Corporate or institutional sponsorship &rarr;
-                </Link>
-                <Link
-                  href="/get-involved"
-                  className="text-[#1A1D36] hover:text-[#5D64BA] font-medium transition-colors"
-                >
-                  Volunteer your time or clinical skills &rarr;
-                </Link>
-              </div>
-            </div>
+  return (
+    <Card>
+      <Script src="https://js.paystack.co/v1/inline.js" strategy="afterInteractive" />
+      <h2 className="text-3xl font-semibold">Make a donation</h2>
+      <p className="mt-2 mb-6">You will complete your payment with Paystack.</p>
 
-            <p className="text-xs text-slate-500" style={bodyFont}>
-              Questions about giving?{" "}
-              <a
-                href="mailto:hello@thechinelombadughafoundation.com"
-                className="text-[#5D64BA] font-semibold hover:underline break-all"
-              >
-                hello@thechinelombadughafoundation.com
-              </a>
-            </p>
-          </div>
-
-          {/* Right: Donation Form Card */}
-          <div className="lg:col-span-7">
-            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 sm:p-10">
-              <h2
-                className="text-2xl sm:text-3xl font-bold text-[#1A1D36] mb-2"
-                style={headingFont}
-              >
-                Make a donation
-              </h2>
-              <p className="text-sm text-slate-500 mb-7" style={bodyFont}>
-                Fill in your details and amount below to continue to Paystack.
-              </p>
-
-              <form onSubmit={handleDonate} className="space-y-5">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  <div>
-                    <label
-                      htmlFor="donate-name"
-                      className={labelClass}
-                      style={bodyFont}
-                    >
-                      Full Name *
-                    </label>
-                    <input
-                      id="donate-name"
-                      type="text"
-                      required
-                      value={form.name}
-                      onChange={(e) =>
-                        setForm({ ...form, name: e.target.value })
-                      }
-                      placeholder="Your full name"
-                      className={inputClass}
-                      style={bodyFont}
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="donate-email"
-                      className={labelClass}
-                      style={bodyFont}
-                    >
-                      Email Address *
-                    </label>
-                    <input
-                      id="donate-email"
-                      type="email"
-                      required
-                      value={form.email}
-                      onChange={(e) =>
-                        setForm({ ...form, email: e.target.value })
-                      }
-                      placeholder="you@example.com"
-                      className={inputClass}
-                      style={bodyFont}
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  <div>
-                    <label
-                      htmlFor="donate-amount"
-                      className={labelClass}
-                      style={bodyFont}
-                    >
-                      Amount (NGN) *
-                    </label>
-                    <input
-                      id="donate-amount"
-                      type="number"
-                      min={100}
-                      step="any"
-                      required
-                      value={form.amount}
-                      onChange={(e) =>
-                        setForm({ ...form, amount: e.target.value })
-                      }
-                      placeholder="Enter amount e.g. 5000"
-                      className={inputClass}
-                      style={bodyFont}
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="donate-phone"
-                      className={labelClass}
-                      style={bodyFont}
-                    >
-                      Phone Number (Optional)
-                    </label>
-                    <input
-                      id="donate-phone"
-                      type="tel"
-                      value={form.phone}
-                      onChange={(e) =>
-                        setForm({ ...form, phone: e.target.value })
-                      }
-                      placeholder="+234 ..."
-                      className={inputClass}
-                      style={bodyFont}
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="donate-purpose"
-                    className={labelClass}
-                    style={bodyFont}
-                  >
-                    Direct Your Gift
-                  </label>
-                  <Dropdown
-                    id="donate-purpose"
-                    value={form.purpose}
-                    onChange={(val) => setForm({ ...form, purpose: val })}
-                    options={donationPurposes}
-                    fontStyle={bodyFont}
-                  />
-                </div>
-
-                {status === "success" && receipt && (
-                  <div
-                    className="p-4 rounded-xl bg-[#EEF0FA] border border-[#5D64BA]/30 text-[#5D64BA] text-sm font-medium space-y-1"
-                    style={bodyFont}
-                  >
-                    <p>
-                      Thank you for your generous gift of{" "}
-                      {receipt.currency}{" "}
-                      {receipt.amount.toLocaleString()}!
-                    </p>
-                    <p className="text-xs opacity-90">
-                      Payment Reference: {receipt.reference}
-                    </p>
-                  </div>
-                )}
-
-                {status === "error" && (
-                  <div
-                    className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm"
-                    style={bodyFont}
-                  >
-                    {errorMsg}
-                  </div>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={status === "processing" || status === "verifying"}
-                  className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-[#5D64BA] hover:bg-[#4E54A4] disabled:opacity-60 text-white text-sm font-semibold transition-all shadow-sm cursor-pointer"
-                  style={bodyFont}
-                >
-                  <span>
-                    {status === "processing"
-                      ? "Opening Paystack..."
-                      : status === "verifying"
-                      ? "Verifying payment..."
-                      : "Donate with Paystack"}
-                  </span>
-                  <span aria-hidden="true">&rarr;</span>
-                </button>
-              </form>
-            </div>
-          </div>
+      <form onSubmit={handleDonate} className="space-y-5">
+        <div className="grid gap-5 sm:grid-cols-2">
+          {field("name", "Full name", { type: "text", required: true, autoComplete: "name" })}
+          {field("email", "Email address", { type: "email", required: true, autoComplete: "email" })}
+          {field("amount", "Amount in naira (₦)", { type: "number", min: 100, step: "any", required: true })}
+          {field("phone", "Phone number (optional)", { type: "tel", autoComplete: "tel" })}
         </div>
-      </div>
-    </section>
+        <div>
+          <label htmlFor="donate-purpose" className={labelClass}>
+            Preferred area
+          </label>
+          <Dropdown
+            id="donate-purpose"
+            value={form.purpose}
+            onChange={(val) => setForm({ ...form, purpose: val })}
+            options={donationPurposes}
+          />
+        </div>
+
+        <p>
+          By donating, you accept our{" "}
+          <Link href="/policies/donations" className="font-bold underline">
+            donations policy
+          </Link>{" "}
+          and{" "}
+          <Link href="/policies/privacy" className="font-bold underline">
+            privacy policy
+          </Link>
+          .
+        </p>
+
+        <button type="submit" disabled={busy} className={buttonClass()}>
+          {status === "processing"
+            ? "Opening Paystack..."
+            : status === "verifying"
+              ? "Checking your payment..."
+              : "Donate with Paystack"}
+        </button>
+
+        <div role="status">
+          {status === "success" && receipt && (
+            <p className="rounded-xl bg-lavender p-4">
+              <strong>
+                Thank you for your gift of {receipt.currency} {receipt.amount.toLocaleString()}.
+              </strong>
+              <br />
+              Payment reference: {receipt.reference}
+            </p>
+          )}
+          {status === "error" && <p className="font-bold">{errorMsg}</p>}
+        </div>
+      </form>
+    </Card>
   );
 }

@@ -1,3 +1,7 @@
+import { CONTACT_EMAIL } from "@/lib/site";
+
+const SEND_FAILED = `We could not send your message. Please email us at ${CONTACT_EMAIL}.`;
+
 export interface EmailJSPayload {
   form_type: "Contact" | "Get Involved" | "Partnership" | "Mailing List" | "Donation";
   from_name: string;
@@ -15,9 +19,8 @@ export async function sendWithEmailJS(payload: EmailJSPayload): Promise<void> {
   const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
 
   if (!serviceId || !templateId || !publicKey) {
-    throw new Error(
-      "EmailJS is not configured yet. Please add NEXT_PUBLIC_EMAILJS_SERVICE_ID, NEXT_PUBLIC_EMAILJS_TEMPLATE_ID, and NEXT_PUBLIC_EMAILJS_PUBLIC_KEY to your .env.local file."
-    );
+    console.error("EmailJS is not configured. Set the NEXT_PUBLIC_EMAILJS_* environment variables.");
+    throw new Error(SEND_FAILED);
   }
 
   const response = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
@@ -38,16 +41,14 @@ export async function sendWithEmailJS(payload: EmailJSPayload): Promise<void> {
         subject: payload.subject,
         category: payload.category || payload.form_type,
         message: payload.message,
-        to_email: "hello@thechinelombadughafoundation.com",
+        to_email: CONTACT_EMAIL,
         year: new Date().getFullYear().toString(),
       },
     }),
   });
 
   if (!response.ok) {
-    const errorText = await response.text().catch(() => "");
-    throw new Error(
-      errorText || "Failed to send your message. Please try again or email us directly."
-    );
+    console.error("EmailJS request failed:", response.status, await response.text().catch(() => ""));
+    throw new Error(SEND_FAILED);
   }
 }

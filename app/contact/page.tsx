@@ -1,18 +1,26 @@
-import type { Metadata } from "next";
 import ContactSection from "@/components/contact/ContactSection";
+import { PageHero, Section } from "@/components/ui/brand";
+import { pageMeta } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Contact Us | The Chinelo Mbadugha Foundation",
-  description:
-    "Get in touch with The Chinelo Mbadugha Foundation for general enquiries, outreach requests, support, or to join our mailing list.",
-};
+export const metadata = pageMeta(
+  "Contact Us",
+  "Contact the foundation about programmes, partnerships, donations, volunteering, media or health resources.",
+  "/contact"
+);
 
 export default function ContactPage() {
   return (
-    <main className="min-h-screen bg-[#FBFBFE] flex flex-col">
-      
-      <ContactSection />
-      
-    </main>
+    <>
+      <PageHero title={<>Let’s <em>connect</em></>}>
+        <p>We believe meaningful change begins with conversations.</p>
+        <p>
+          Whether you are interested in our programmes, exploring a partnership, looking to volunteer or seeking more
+          information about our work, we would be glad to hear from you.
+        </p>
+      </PageHero>
+      <Section tone="white">
+        <ContactSection />
+      </Section>
+    </>
   );
 }
